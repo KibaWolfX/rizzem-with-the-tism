@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">FeelingBridge</string>
+    <string name="title_activity_main">FeelingBridge</string>
+    <string name="package_name">com.feelingbridge.app</string>
+    <string name="custom_url_scheme">com.feelingbridge.app</string>
+</resources>

@@ -10,7 +10,7 @@ An autism-friendly emotion communication app built for toddlers (ages 2–5) who
 - **Sound + vibration feedback** on every tap
 - **Parent Dashboard** — shows what your child tapped + a tip on how to respond
 - **Sensory overload page** — dedicated "Stop / Too Loud / My Space / Don't Touch" cards
-- **Works offline** as a PWA (installable on iPhone & Android)
+- **Works offline** in the Capacitor Android app, with the web build still available for local/dev use
 - **Remembers history** so you can see patterns over time
 - **Accessible** — large touch targets (120px+), ARIA labels, high-color-contrast cards
 
@@ -41,73 +41,31 @@ npm run build
 
 ---
 
-## 📱 Deploy to GitHub Pages (Free Hosting)
+## 🌐 Web Build
 
-### Step 1 — Create a GitHub repo
-1. Go to [github.com/new](https://github.com/new)
-2. Name it `feelingbridge` (or anything you like)
-3. Set it to Public
-4. Click **Create repository**
+`npm run build` produces a static web build in `dist/` that can be hosted anywhere.
 
-### Step 2 — Push your code
+If you want a simple hosted preview, GitHub Pages still works fine for the web build:
 
 ```bash
-cd feelingbridge
-git init
-git add .
-git commit -m "Initial commit 🌈"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/feelingbridge.git
-git push -u origin main
+npm run build
 ```
 
-### Step 3 — Enable GitHub Pages
+Then deploy `dist/` using your preferred host, or wire up a GitHub Actions workflow.
 
-In your repo's **Settings → Pages**:
-- Source: **GitHub Actions**
+## 📱 Android App
 
-Then create this file: `.github/workflows/deploy.yml`
+The primary target is the Capacitor Android app:
 
-```yaml
-name: Deploy to GitHub Pages
-on:
-  push:
-    branches: [main]
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-jobs:
-  build-and-deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-      - uses: actions/deploy-pages@v4
+```bash
+npm run build
+npx cap sync android
+cd android
+./gradlew assembleDebug
 ```
 
-Push this file to GitHub and your app will deploy automatically to:
-`https://YOUR_USERNAME.github.io/feelingbridge/`
-
-> **Note:** If deploying to a subfolder, add `base: '/feelingbridge/'` to `vite.config.js`
-
----
-
-## 📱 Install on iPhone/Android
-
-Once deployed, open the URL in Safari (iOS) or Chrome (Android):
-- **iOS:** Tap the Share button → **Add to Home Screen**
-- **Android:** Tap the menu → **Install App** or **Add to Home Screen**
-
-The app will look and feel like a native app — full screen, works offline.
+The debug APK is written to:
+`android/app/build/outputs/apk/debug/app-debug.apk`
 
 ---
 
@@ -120,7 +78,8 @@ The app will look and feel like a native app — full screen, works offline.
 4. The "Too Much" page (🛡️) has sensory overload buttons
 
 ### Parent Mode
-- Tap **Parent** in the bottom tab bar (or the child taps "Show Parent" after sending)
+- Tap **Parent** in the bottom tab bar
+- The child can also tap **Show Parent** after sending, which still routes through the parental gate
 - You'll see **what they tapped**, with the spoken message and a **tip for responding**
 - Tap ✓ to mark messages as read
 
@@ -143,8 +102,10 @@ Edit `src/utils/sounds.js` to change sound effects.
 |------|-----|
 | React 18 | Component UI |
 | Framer Motion | Smooth, bouncy animations |
-| Zustand | Simple state (persisted to localStorage) |
-| Vite + vite-plugin-pwa | Fast builds + offline PWA |
+| Zustand | Simple state management |
+| Capacitor Android | Native Android shell |
+| Capacitor Preferences | Local persisted settings/history |
+| Vite | Fast web build and local dev server |
 | Web Audio API | Sound effects (no audio files needed) |
 | Web Speech API | Read cards aloud (device voice) |
 
@@ -152,7 +113,44 @@ Edit `src/utils/sounds.js` to change sound effects.
 
 ## Privacy
 
-All data (feelings history, settings) is stored **locally on the device only**. Nothing is sent to any server. Works 100% offline after first load.
+All data (feelings history, settings) is stored **locally on the device only**. Nothing is sent to any server. In the Android app, local persistence uses Capacitor Preferences with migration from older browser-only storage.
+
+The app also includes an in-app `Privacy, Help & About` screen that explains:
+- What is stored locally
+- How SMS drafts work
+- Current build/version info
+- A copyable support-info summary that avoids names, phone numbers, and feeling history
+- The current release checklist
+
+Public support contact:
+- `TBACS Admins`
+- `tbacs@proton.me`
+
+Public privacy policy:
+- `public/privacy-policy.html`
+- When hosted, this should be available at `/privacy-policy.html`
+
+Public support page:
+- `public/support.html`
+- When hosted, this should be available at `/support.html`
+
+Public data deletion guide:
+- `public/delete-data.html`
+- When hosted, this should be available at `/delete-data.html`
+
+---
+
+## Release Readiness
+
+Current status:
+- **Family/private beta**: close to ready
+- **Public app-store release**: not ready yet
+
+Still recommended before public release:
+- One more max-font + TalkBack sweep
+- Validation on at least one non-Samsung Android device
+- Host the public privacy, support, and deletion pages
+- Keep the TBACS Admins support email current
 
 ---
 
